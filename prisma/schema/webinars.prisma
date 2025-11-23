@@ -1,0 +1,34 @@
+model Webinar {
+    id              String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+    title           String
+    description     String
+    startTime       DateTime
+    endTime         DateTime?
+    duration        Int               @default(0) // in minutes
+    webinarStatus   WebinarStatusEnum @default(SCHEDULED)
+    presenterId     String?           @db.Uuid
+    presenter       User?             @relation("PresenterWebinars", fields: [presenterId], references: [id], onDelete: Cascade)
+    attendances     Attendance[] //who has attended the webinar
+    tags            String[]
+    ctaLabel        String?
+    ctaType         CtaTypeEnum
+    ctaUrl          String?
+    couponCode      String?
+    couponEnabled   Boolean           @default(false)
+    couponExpiry    DateTime?
+    lockChat        Boolean           @default(false)
+    stripeProductId String?
+    aiAgentId       String?           @db.Uuid
+    priceId         String?
+    recordingUrl    String?
+    thumbnail       String?
+    createdAt       DateTime          @default(now())
+    updatedAt       DateTime          @updatedAt
+    deletedAt       DateTime?
+    attendee        Attendee?         @relation(fields: [attendeeId], references: [id])
+    attendeeId      String?           @db.Uuid
+
+    @@index([presenterId])
+    @@index([aiAgentId])
+    @@index([startTime])
+}
